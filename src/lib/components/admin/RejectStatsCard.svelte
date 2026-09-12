@@ -127,7 +127,7 @@
     .track {
         height: 10px;
         border-radius: 999px;
-        background: rgba(255, 255, 255, 0.06);
+        background: var(--bg-soft);
         overflow: hidden;
     }
 

@@ -118,7 +118,7 @@
         font-size: 15px;
         font-weight: 700;
         line-height: 1.2;
-        color: var(--text-main, #e5e7eb);
+        color: var(--text-main);
         word-break: break-word;
     }
 
@@ -134,9 +134,9 @@
         padding: 3px 7px;
         border-radius: 999px;
         font-size: 10px;
-        color: var(--text-muted, #94a3b8);
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+        color: var(--text-muted);
+        background: var(--bg-soft);
+        border: 1px solid var(--border);
         line-height: 1;
     }
 
@@ -149,21 +149,21 @@
         font-size: 15px;
         font-weight: 700;
         line-height: 1.1;
-        color: var(--text-main, #e5e7eb);
+        color: var(--text-main);
     }
 
     .pnl-value {
         margin-top: 2px;
         font-size: 11px;
-        color: var(--text-muted, #94a3b8);
+        color: var(--text-muted);
     }
 
     .profit {
-        color: var(--success, #34d399);
+        color: var(--success);
     }
 
     .loss {
-        color: var(--danger, #fb7185);
+        color: var(--danger);
     }
 
     .levels {
@@ -179,19 +179,19 @@
         gap: 2px;
         padding: 8px 10px;
         border-radius: 10px;
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+        background: var(--bg-soft);
+        border: 1px solid var(--border);
     }
 
     .label {
         font-size: 10px;
-        color: var(--text-muted, #6b7280);
+        color: var(--text-muted);
     }
 
     .value {
         font-size: 12px;
         font-weight: 600;
-        color: var(--text-main, #e5e7eb);
+        color: var(--text-main);
         line-height: 1.2;
     }
 
@@ -206,6 +206,6 @@
     .updated,
     .size {
         font-size: 11px;
-        color: var(--text-muted, #94a3b8);
+        color: var(--text-muted);
     }
 </style>

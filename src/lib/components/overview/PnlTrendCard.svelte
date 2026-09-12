@@ -126,13 +126,13 @@
             >
                 <defs>
                     <linearGradient id="trendFillGreen" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="rgba(52, 211, 153, 0.30)" />
-                        <stop offset="100%" stop-color="rgba(52, 211, 153, 0.04)" />
+                        <stop offset="0%" stop-color="var(--success)" stop-opacity="0.3" />
+                        <stop offset="100%" stop-color="var(--success)" stop-opacity="0.04" />
                     </linearGradient>
 
                     <linearGradient id="trendFillRed" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="rgba(251, 113, 133, 0.30)" />
-                        <stop offset="100%" stop-color="rgba(251, 113, 133, 0.04)" />
+                        <stop offset="0%" stop-color="var(--danger)" stop-opacity="0.3" />
+                        <stop offset="100%" stop-color="var(--danger)" stop-opacity="0.04" />
                     </linearGradient>
                 </defs>
 
@@ -165,29 +165,29 @@
     }
 
     .profit {
-        color: var(--success, #34d399);
+        color: var(--success);
     }
 
     .loss {
-        color: var(--danger, #fb7185);
+        color: var(--danger);
     }
 
     .trend-card {
         margin-top: 12px;
         border-radius: 18px;
         padding: 14px 12px 10px;
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.06);
+        background: var(--bg-soft);
+        border: 1px solid var(--border);
     }
 
     .trend-positive {
-        background: linear-gradient(180deg, rgba(52, 211, 153, 0.08) 0%, rgba(52, 211, 153, 0.02) 100%);
-        border-color: rgba(52, 211, 153, 0.14);
+        background: linear-gradient(180deg, var(--success-soft) 0%, var(--success-soft) 100%);
+        border-color: var(--success-soft);
     }
 
     .trend-negative {
-        background: linear-gradient(180deg, rgba(251, 113, 133, 0.08) 0%, rgba(251, 113, 133, 0.02) 100%);
-        border-color: rgba(251, 113, 133, 0.14);
+        background: linear-gradient(180deg, var(--danger-soft) 0%, var(--danger-soft) 100%);
+        border-color: var(--danger-soft);
     }
 
     .trend-chart {
@@ -204,11 +204,11 @@
     }
 
     .trend-line-positive {
-        stroke: #34d399;
+        stroke: var(--success);
     }
 
     .trend-line-negative {
-        stroke: #fb7185;
+        stroke: var(--danger);
     }
 
     .trend-footer {
@@ -217,11 +217,11 @@
         justify-content: space-between;
         gap: 8px;
         font-size: 11px;
-        color: rgba(255, 255, 255, 0.4);
+        color: var(--text-muted);
     }
 
     .empty {
         font-size: 13px;
-        color: rgba(255, 255, 255, 0.55);
+        color: var(--text-muted);
     }
 </style>

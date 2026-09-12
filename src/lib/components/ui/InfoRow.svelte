@@ -19,7 +19,7 @@
     gap: 12px;
     border-radius: 14px;
     padding: 12px;
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--bg-soft);
     border: 1px solid var(--border);
     font-size: 13px;
   }
@@ -35,25 +35,25 @@
 
   .right {
     text-align: right;
-    color: var(--text, #fff);
+    color: var(--text);
     font-weight: 500;
     min-width: 0;
     word-break: break-word;
   }
 
   .right--default {
-    color: var(--text, #fff);
+    color: var(--text);
   }
 
   .right--success {
-    color: #34d399;
+    color: var(--success);
   }
 
   .right--danger {
-    color: #fb7185;
+    color: var(--danger);
   }
 
   .right--muted {
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--text-muted);
   }
 </style>

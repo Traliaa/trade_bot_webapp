@@ -16,7 +16,7 @@
     {#each items as item}
         <a
                 href={resolve(item.href)}
-                class:active={pathname === item.href}
+                class:active={pathname === item.href || item.href !== '/' && pathname.startsWith(item.href + '/') || item.href === '/more' && pathname.startsWith('/admin')}
         >
             {item.label}
         </a>
@@ -33,24 +33,27 @@
         grid-template-columns: repeat(4, 1fr);
         gap: 8px;
         padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
-        background: rgba(2, 8, 23, 0.96);
+        background: var(--bg-main);
         border-top: 1px solid var(--border);
         backdrop-filter: blur(12px);
         z-index: 20;
     }
 
     .bottom-nav a {
+        min-height: 44px;
+        display: grid;
+        place-items: center;
         text-decoration: none;
         text-align: center;
         border-radius: 16px;
         padding: 10px 8px;
         font-size: 12px;
         color: var(--text-muted);
-        background: rgba(255, 255, 255, 0.04);
+        background: var(--bg-soft);
     }
 
     .bottom-nav a.active {
         background: var(--accent);
-        color: #fff;
+        color: var(--accent-text);
     }
 </style>

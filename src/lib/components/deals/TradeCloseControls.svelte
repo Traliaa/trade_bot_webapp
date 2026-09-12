@@ -113,5 +113,5 @@
     p { margin: 8px 0; }
     label { display: block; margin: 12px 0; }
     select { margin-left: 8px; padding: 8px; background: var(--bg-soft); color: var(--text-main); }
-    .error { color: var(--danger, #fb7185); }
+    .error { color: var(--danger); }
 </style>

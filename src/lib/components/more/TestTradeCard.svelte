@@ -114,7 +114,7 @@
         height: 42px;
         border-radius: 12px;
         border: 1px solid var(--border);
-        background: rgba(255, 255, 255, 0.03);
+        background: var(--bg-soft);
         color: var(--text-main);
         padding: 0 12px;
         font-size: 14px;
@@ -130,7 +130,7 @@
         height: 42px;
         border-radius: 12px;
         border: 1px solid var(--border);
-        background: rgba(255, 255, 255, 0.03);
+        background: var(--bg-soft);
         color: var(--text-soft);
         font-size: 14px;
         font-weight: 600;
@@ -138,7 +138,7 @@
 
     .segment button.active {
         background: var(--accent);
-        color: #fff;
+        color: var(--accent-text);
         border-color: transparent;
     }
 

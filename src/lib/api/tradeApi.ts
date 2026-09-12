@@ -83,6 +83,7 @@ export type StatusResponse = {
 
 // --- Settings types ---
 export type UserSettings = {
+    okx_configured?: boolean;
     id: number;
     telegram_id: number;
     name: string;
@@ -149,7 +150,7 @@ export type TrailingConfig = {
 // // --- API responses ---
 // export type StatusResponse = { positions: TradeRecord[] };
 
-export type SettingsResponse = UserSettings | { setting: UserSettings | null } | null;
+export type SettingsResponse = UserSettings | { setting: UserSettings | null; connection?: {configured: boolean} } | null;
 
 
 export type RecentTradesResponse = {
@@ -246,8 +247,11 @@ export const trade = {
     getSettings: async (): Promise<UserSettings | null> => {
         const resp = await api<SettingsResponse>(`/api/settings`);
         const unwrapped = unwrapSettings(resp);
-        return normalizeSettings(unwrapped);
+        const normalized = normalizeSettings(unwrapped);
+        if (!normalized) return null;
+        return {...normalized, okx_configured: Boolean(resp && 'connection' in resp && resp.connection?.configured)};
     },
+    saveOKXKeys: (keys: {api_key: string; api_secret: string; passphrase: string}) => postJSON<void>('/api/connection/okx', keys),
     applySettings: (settings: UserSettings) => postJSON<void>(`/api/settings`, settingsPayload(settings)),
 
     status: () => api<StatusResponse>('/api/status'),

@@ -102,21 +102,21 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: rgba(37, 99, 235, 0.18);
-        color: #60a5fa;
+        background: var(--accent-soft);
+        color: var(--accent);
         flex-shrink: 0;
     }
 
     .title {
         font-size: 14px;
         font-weight: 600;
-        color: var(--text-main, #e5e7eb);
+        color: var(--text-main);
     }
 
     .sub {
         margin-top: 2px;
         font-size: 12px;
-        color: var(--text-muted, #6b7280);
+        color: var(--text-muted);
     }
 
     .list {
@@ -132,11 +132,11 @@
 
     .empty {
         font-size: 13px;
-        color: var(--text-muted, #6b7280);
+        color: var(--text-muted);
     }
 
     .error-text {
         font-size: 13px;
-        color: var(--danger, #fb7185);
+        color: var(--danger);
     }
 </style>

@@ -1,9 +1,20 @@
 <!doctype html>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<html lang="en">
+<html lang="ru">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<script src="https://telegram.org/js/telegram-web-app.js"></script>
+		<script>
+			(function () {
+				var preference = 'auto';
+				try { preference = localStorage.getItem('trade.theme') || 'auto'; } catch (_) {}
+				var telegram = window.Telegram && window.Telegram.WebApp;
+				var scheme = telegram && telegram.initData && telegram.colorScheme;
+				if (preference === 'light' || preference === 'dark') scheme = preference;
+				if (scheme !== 'light' && scheme !== 'dark') scheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+				document.documentElement.dataset.theme = scheme;
+			})();
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

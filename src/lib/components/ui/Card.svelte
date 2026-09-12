@@ -26,12 +26,12 @@
     }
 
     .error {
-        background: rgba(239, 68, 68, 0.08);
-        border-color: rgba(239, 68, 68, 0.2);
+        background: var(--danger-soft);
+        border-color: var(--danger-soft);
     }
 
     .success {
-        background: rgba(52, 211, 153, 0.08);
-        border-color: rgba(52, 211, 153, 0.2);
+        background: var(--success-soft);
+        border-color: var(--success-soft);
     }
 </style>

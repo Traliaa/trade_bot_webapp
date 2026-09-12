@@ -39,7 +39,6 @@ export async function initTelegram() {
     app.expand();
 
     tg.set(app);
-    readTheme(app);
 
     // Пробуем взять user сразу (часто он уже есть)
     let u = app.initDataUnsafe?.user ?? null;
@@ -82,19 +81,3 @@ export async function initTelegram() {
 //     tgUser.set(app.initDataUnsafe?.user ?? null);
 //     tgReady.set(true);
 // }
-
-
-function readTheme(app: any) {
-    const theme = app?.themeParams ?? {};
-    const root = document.documentElement;
-
-    if (!theme) return;
-
-    if (theme.bg_color) root.style.setProperty("--tg-bg", theme.bg_color);
-    if (theme.text_color) root.style.setProperty("--tg-text", theme.text_color);
-    if (theme.hint_color) root.style.setProperty("--tg-hint", theme.hint_color);
-    if (theme.secondary_bg_color)
-        root.style.setProperty("--tg-secondary-bg", theme.secondary_bg_color);
-    if (theme.button_color)
-        root.style.setProperty("--tg-button", theme.button_color);
-}

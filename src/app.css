@@ -1,23 +1,64 @@
 :root {
-    --bg-main: #020817;
-    --bg-card: #0b1220;
-    --bg-soft: #111827;
+    color-scheme: dark;
+    --bg-main: #0c1220;
+    --bg-card: #151e2e;
+    --bg-soft: #1c283b;
+    --bg-input: #101827;
 
-    --text-main: #e5e7eb;
-    --text-soft: #9ca3af;
-    --text-muted: #6b7280;
+    --text-main: #eef2f8;
+    --text-soft: #bcc8d9;
+    --text-muted: #a5b3c6;
+    --text: var(--text-main);
+    --text-faint: var(--text-muted);
 
-    --accent: #2563eb;
-    --success: #34d399;
-    --danger: #fb7185;
+    --accent: #719fff;
+    --accent-hover: #93b5ff;
+    --accent-text: #09172e;
+    --accent-soft: #203454;
+    --success: #52d5a0;
+    --success-soft: #142f2b;
+    --danger: #ff8fa4;
+    --danger-soft: #382331;
+    --warning: #f0bd62;
+    --warning-soft: #342c20;
 
-    --border: rgba(255,255,255,0.08);
+    --border: #2b394e;
+    --app-bg: var(--bg-main);
+    --bg: var(--bg-main);
+    --card-soft: var(--bg-soft);
+    --tg-bg: var(--bg-main);
+    --tg-secondary-bg: var(--bg-card);
+    --tg-bg-secondary: var(--bg-card);
+    --tg-text: var(--text-main);
+    --tg-hint: var(--text-muted);
+    --tg-button: var(--accent);
+    --tg-button-text: var(--accent-text);
+    --tg-btn: var(--accent);
+    --tg-btn-text: var(--accent-text);
+    --tg-link: var(--accent);
 
-    --tg-theme-bg-color: #020817;
-    --tg-theme-secondary-bg-color: #0b1220;
-    --tg-theme-text-color: #e5e7eb;
-    --tg-theme-hint-color: #9ca3af;
-    --tg-theme-link-color: #2563eb;
+}
+
+:root[data-theme='light'] {
+    color-scheme: light;
+    --bg-main: #f3f5f9;
+    --bg-card: #ffffff;
+    --bg-soft: #e9edf5;
+    --bg-input: #f7f8fc;
+    --text-main: #172033;
+    --text-soft: #3f5067;
+    --text-muted: #526177;
+    --accent: #4f46e5;
+    --accent-hover: #4338ca;
+    --accent-text: #ffffff;
+    --accent-soft: #eae8ff;
+    --success: #13754d;
+    --success-soft: #e1f3e9;
+    --danger: #b42340;
+    --danger-soft: #fce8ed;
+    --warning: #875409;
+    --warning-soft: #fff1d6;
+    --border: #d6deea;
 }
 
 /* глобальные стили */
@@ -40,11 +81,10 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-/* ключевой фикс */
-body,
-body * {
-    color: inherit;
-}
+* { box-sizing: border-box; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+input, textarea, select { accent-color: var(--accent); }
+button:disabled { cursor: not-allowed; }
 
 /* чтобы формы и кнопки не брали системный черный */
 button,
@@ -64,4 +104,8 @@ textarea::placeholder {
 
 .inner-card {
     margin-top: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
 }

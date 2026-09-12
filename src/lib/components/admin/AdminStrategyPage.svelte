@@ -1,5 +1,6 @@
 <script lang="ts">
     import { adminAccess } from '$lib/auth/admin';
+    import ExecutionFunnelCard from './ExecutionFunnelCard.svelte';
     import { adminTradeApi, type RuntimeTuning, type RejectSnapshot } from '$lib/api/adminTradeApi';
     import { tuneDecisionMessage } from '$lib/api/adminPayload';
     import { botStatsStore } from '$lib/stores/stats';
@@ -211,6 +212,7 @@
             {/if}
         </details>
     </Card>
+    <ExecutionFunnelCard />
 </div>
 {/if}
 
@@ -218,16 +220,16 @@
     .admin-stack { display: grid; gap: 12px; min-width: 0; }
     .mode-line { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 13px; padding: 6px 0 12px; }
     .mode-line strong { color: var(--text-muted); }
-    .mode-line strong.enabled { color: #34d399; }
+    .mode-line strong.enabled { color: var(--success); }
     .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
     .controls :global(button) { min-height: 44px; padding: 8px; }
-    .hint { font-size: 12px; color: var(--text-muted, #94a3b8); line-height: 1.5; margin: 10px 0 0; overflow-wrap: anywhere; }
+    .hint { font-size: 12px; color: var(--text-muted); line-height: 1.5; margin: 10px 0 0; overflow-wrap: anywhere; }
     .data-list { margin-top: 8px; }
     .data-list :global(.row) { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; padding: 9px 0; gap: 8px; }
     .data-list :global(.left) { overflow-wrap: anywhere; }
-    .notice { padding: 10px; border-radius: 10px; background: rgba(96,165,250,.1); color: #bfdbfe; font-size: 13px; line-height: 1.5; margin-top: 12px; overflow-wrap: anywhere; }
-    .error { color: #fca5a5; }
-    .notice.error { background: rgba(248,113,113,.1); }
+    .notice { padding: 10px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); font-size: 13px; line-height: 1.5; margin-top: 12px; overflow-wrap: anywhere; }
+    .error { color: var(--danger); }
+    .notice.error { background: var(--danger-soft); }
     summary { cursor: pointer; font-size: 14px; font-weight: 600; padding: 4px 0; min-height: 32px; align-content: center; }
     details { margin-top: 8px; }
 </style>

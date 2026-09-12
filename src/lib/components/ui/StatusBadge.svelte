@@ -19,19 +19,19 @@
     .success {
         color: var(--success);
         background: var(--success-soft);
-        border-color: rgba(52, 211, 153, 0.18);
+        border-color: var(--success-soft);
     }
 
     .danger {
         color: var(--danger);
         background: var(--danger-soft);
-        border-color: rgba(251, 113, 133, 0.18);
+        border-color: var(--danger-soft);
     }
 
     .neutral,
     .muted {
         color: var(--text-soft);
-        background: rgba(255, 255, 255, 0.05);
+        background: var(--bg-soft);
         border-color: var(--border);
     }
 </style>

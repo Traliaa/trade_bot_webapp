@@ -50,12 +50,12 @@
 
 <Card>
     <SectionHeader
-            title="Управление ботом"
-            subtitle="Базовые действия для текущего пользователя"
+            title="Торговля аккаунта"
+            subtitle="Автоматические входы для вашего аккаунта. Это не перезапуск сервиса."
     >
         <svelte:fragment slot="actions">
             <StatusBadge tone={botEnabled ? 'success' : 'danger'}>
-                {botEnabled ? 'Активен' : 'Остановлен'}
+                {botEnabled ? 'Включена' : 'Выключена'}
             </StatusBadge>
         </svelte:fragment>
     </SectionHeader>
@@ -80,7 +80,7 @@
 
     .error-text {
         font-size: 13px;
-        color: #fca5a5;
+        color: var(--danger);
     }
 
 </style>

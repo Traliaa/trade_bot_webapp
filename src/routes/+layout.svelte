@@ -9,14 +9,17 @@
 
     let booting = true;
 
-    onMount(async () => {
-        try {
-            applyTelegramTheme();
-            await initTelegram();
-            await loginViaTelegram();
-        } finally {
-            booting = false;
-        }
+    onMount(() => {
+        const cleanupTheme = applyTelegramTheme();
+        void (async () => {
+            try {
+                await initTelegram();
+                await loginViaTelegram();
+            } finally {
+                booting = false;
+            }
+        })();
+        return cleanupTheme;
     });
 </script>
 

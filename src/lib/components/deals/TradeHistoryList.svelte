@@ -339,8 +339,8 @@
     .summary-card {
         margin-top: 12px;
         border-radius: 14px;
-        border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
-        background: var(--bg-card, #0b1220);
+        border: 1px solid var(--border);
+        background: var(--bg-card);
         padding: 12px;
     }
 
@@ -351,7 +351,7 @@
         font-size: 11px;
         text-transform: uppercase;
         letter-spacing: 0.08em;
-        color: var(--text-faint, rgba(255, 255, 255, 0.4));
+        color: var(--text-faint);
     }
 
     .summary-grid {
@@ -363,15 +363,15 @@
 
     .summary-item {
         border-radius: 12px;
-        background: rgba(255,255,255,0.03);
-        border: 1px solid var(--border, rgba(255,255,255,0.08));
+        background: var(--bg-soft);
+        border: 1px solid var(--border);
         padding: 10px 12px;
     }
 
     .summary-label {
         display: block;
         font-size: 11px;
-        color: var(--text-muted, #6b7280);
+        color: var(--text-muted);
     }
 
     .summary-value {
@@ -379,7 +379,7 @@
         margin-top: 4px;
         font-size: 13px;
         font-weight: 600;
-        color: var(--text-main, #fff);
+        color: var(--text-main);
     }
     .stack {
         display: flex;
@@ -400,21 +400,21 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: rgba(29, 78, 216, 0.2);
-        color: #60a5fa;
+        background: var(--accent-soft);
+        color: var(--accent);
         flex-shrink: 0;
     }
 
     .title {
         font-size: 14px;
         font-weight: 600;
-        color: var(--text-main, #e5e7eb);
+        color: var(--text-main);
     }
 
     .sub {
         margin-top: 2px;
         font-size: 12px;
-        color: var(--text-muted, #6b7280);
+        color: var(--text-muted);
     }
 
     .left {
@@ -425,13 +425,13 @@
     .sub-text {
         margin-top: 2px;
         font-size: 12px;
-        color: var(--text-muted, #6b7280);
+        color: var(--text-muted);
     }
 
     .status {
         margin-top: 4px;
         font-size: 11px;
-        color: var(--text-soft, rgba(255, 255, 255, 0.55));
+        color: var(--text-soft);
     }
 
     .history-list,
@@ -449,14 +449,14 @@
         align-items: flex-start;
         gap: 12px;
         border-radius: 16px;
-        background: rgba(255, 255, 255, 0.03);
+        background: var(--bg-soft);
         padding: 12px;
-        border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+        border: 1px solid var(--border);
         text-align: left;
     }
 
     .history-row.selected {
-        background: rgba(29, 78, 216, 0.14);
+        background: var(--accent-soft);
         border-color: rgba(59, 130, 246, 0.35);
     }
 
@@ -470,16 +470,16 @@
     .pair {
         font-size: 14px;
         font-weight: 600;
-        color: var(--text-main, #fff);
+        color: var(--text-main);
     }
 
     .tf-tag {
         padding: 3px 7px;
         border-radius: 999px;
         font-size: 10px;
-        color: var(--text-muted, #94a3b8);
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+        color: var(--text-muted);
+        background: var(--bg-soft);
+        border: 1px solid var(--border);
         line-height: 1;
     }
 
@@ -492,7 +492,7 @@
     .result {
         font-size: 14px;
         font-weight: 700;
-        color: var(--text-main, #e5e7eb);
+        color: var(--text-main);
     }
 
     .result.big {
@@ -500,11 +500,11 @@
     }
 
     .profit {
-        color: var(--success, #34d399);
+        color: var(--success);
     }
 
     .loss {
-        color: var(--danger, #fb7185);
+        color: var(--danger);
     }
 
     .grid2 {
@@ -520,14 +520,14 @@
 
     .mini-label {
         font-size: 11px;
-        color: var(--text-muted, #6b7280);
+        color: var(--text-muted);
     }
 
     .mini-value {
         margin-top: 4px;
         font-size: 14px;
         font-weight: 600;
-        color: var(--text-main, #fff);
+        color: var(--text-main);
     }
 
     .inner-card {
@@ -542,33 +542,33 @@
         margin-top: 6px;
         font-size: 13px;
         line-height: 1.45;
-        color: var(--text-soft, rgba(255, 255, 255, 0.86));
+        color: var(--text-soft);
     }
 
     .partial-item,
     .partial-empty {
         border-radius: 12px;
         padding: 10px 12px;
-        background: var(--bg-card, #0b1220);
-        border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+        background: var(--bg-card);
+        border: 1px solid var(--border);
         font-size: 13px;
     }
 
     .partial-item {
-        color: var(--text-soft, rgba(255, 255, 255, 0.82));
+        color: var(--text-soft);
     }
 
     .partial-empty {
-        color: var(--text-muted, rgba(255, 255, 255, 0.5));
+        color: var(--text-muted);
     }
 
     .empty {
         font-size: 13px;
-        color: var(--text-muted, rgba(255, 255, 255, 0.55));
+        color: var(--text-muted);
     }
 
     .error-text {
         font-size: 13px;
-        color: #fca5a5;
+        color: var(--danger);
     }
 </style>

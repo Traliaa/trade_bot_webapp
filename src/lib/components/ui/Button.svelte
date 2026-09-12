@@ -17,6 +17,7 @@
 
 <style>
     .btn {
+        min-height: 44px;
         border-radius: 14px;
         padding: 10px 14px;
         font-size: 13px;
@@ -35,7 +36,7 @@
     .primary {
         border: 0;
         background: var(--accent);
-        color: #fff;
+        color: var(--accent-text);
     }
 
     .primary:hover {
@@ -45,13 +46,13 @@
     .secondary,
     .ghost {
         border: 1px solid var(--border);
-        background: rgba(255, 255, 255, 0.03);
+        background: var(--bg-soft);
         color: var(--text-soft);
     }
 
     .ghost {
         padding: 8px 12px;
         font-size: 12px;
-        background: rgba(255, 255, 255, 0.02);
+        background: var(--bg-soft);
     }
 </style>

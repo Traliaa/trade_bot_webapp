@@ -5,6 +5,12 @@ import { waitForInitData } from "$lib/stores/telegram";
 
 const isDev = import.meta.env.DEV;
 
+async function loadProfile() {
+    const profile = await api<{tg_user_id: number; username: string; is_admin?: boolean}>('/api/me');
+    me.set({...getUnsafeUser(), id: profile.tg_user_id, username: profile.username, is_admin: profile.is_admin === true});
+    authed.set(true);
+}
+
 async function loginViaDev() {
     const res = await api<{ token: string }>("/api/dev/session", {
         method: "POST",
@@ -12,13 +18,7 @@ async function loginViaDev() {
     });
 
     token.set(res.token);
-    authed.set(true);
-
-    me.set({
-        id: 213532199,
-        first_name: "Aleksey",
-        username: "dev"
-    } as any);
+    await loadProfile();
 }
 
 export async function loginViaTelegram() {
@@ -56,8 +56,7 @@ export async function loginViaTelegram() {
         });
 
         token.set(res.token);
-        authed.set(true);
-        me.set(getUnsafeUser());
+        await loadProfile();
     } catch (e: any) {
         authed.set(false);
         authError.set(e?.message ?? String(e));

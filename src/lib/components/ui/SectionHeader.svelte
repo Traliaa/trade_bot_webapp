@@ -29,13 +29,13 @@
     .title {
         font-size: 14px;
         font-weight: 600;
-        color: var(--text-main, #e5e7eb);
+        color: var(--text-main);
     }
 
     .sub {
         margin-top: 2px;
         font-size: 12px;
-        color: var(--text-muted, #6b7280);
+        color: var(--text-muted);
     }
 
     .actions {

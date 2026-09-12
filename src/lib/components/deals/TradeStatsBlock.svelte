@@ -148,13 +148,13 @@
     .title {
         font-size: 16px;
         font-weight: 700;
-        color: var(--text-main, #fff);
+        color: var(--text-main);
     }
 
     .sub {
         margin-top: 4px;
         font-size: 12px;
-        color: var(--text-muted, #6b7280);
+        color: var(--text-muted);
     }
 
     .metrics-grid {
@@ -170,8 +170,8 @@
 
     .metric {
         border-radius: 14px;
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid var(--border, rgba(255,255,255,0.08));
+        background: var(--bg-soft);
+        border: 1px solid var(--border);
         padding: 10px 12px;
         display: flex;
         flex-direction: column;
@@ -185,7 +185,7 @@
 
     .label {
         font-size: 11px;
-        color: var(--text-muted, #6b7280);
+        color: var(--text-muted);
         line-height: 1.1;
     }
 
@@ -194,7 +194,7 @@
         font-size: 18px;
         font-weight: 700;
         line-height: 1.15;
-        color: var(--text-main, #fff);
+        color: var(--text-main);
         word-break: break-word;
     }
 
@@ -203,25 +203,25 @@
     }
 
     .profit {
-        color: var(--success, #34d399);
+        color: var(--success);
     }
 
     .loss {
-        color: var(--danger, #fb7185);
+        color: var(--danger);
     }
 
     .reasons {
         margin-top: 10px;
         border-radius: 14px;
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid var(--border, rgba(255,255,255,0.08));
+        background: var(--bg-soft);
+        border: 1px solid var(--border);
         padding: 12px;
     }
 
     .reasons-title {
         font-size: 13px;
         font-weight: 600;
-        color: var(--text-main, #fff);
+        color: var(--text-main);
     }
 
     .reason-row {
@@ -238,18 +238,18 @@
         gap: 8px;
         padding: 8px 10px;
         border-radius: 12px;
-        background: rgba(255,255,255,0.02);
-        border: 1px solid rgba(255,255,255,0.06);
+        background: var(--bg-soft);
+        border: 1px solid var(--border);
     }
 
     .reason-label {
         font-size: 12px;
-        color: var(--text-soft, rgba(255,255,255,0.78));
+        color: var(--text-soft);
     }
 
     .reason-value {
         font-size: 12px;
         font-weight: 700;
-        color: var(--text-main, #fff);
+        color: var(--text-main);
     }
 </style>

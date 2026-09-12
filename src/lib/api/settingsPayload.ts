@@ -34,10 +34,11 @@ export function settingsPayload(user: UserSettings) {
         delete trailing[ui];
     }
     const { PositionGuard, ...rest } = settings;
+    const { okx_api_key, okx_api_secret, okx_passphrase, ...publicTrading } = settings.TradingSettings;
     return { user: { settings: {
         ...rest,
         TradingSettings: {
-            ...settings.TradingSettings,
+            ...publicTrading,
             confirm_timeout: durationToNs(settings.TradingSettings.confirm_timeout),
             cooldown_per_symbol: durationToNs(settings.TradingSettings.cooldown_per_symbol)
         },

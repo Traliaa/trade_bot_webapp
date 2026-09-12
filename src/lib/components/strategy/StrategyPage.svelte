@@ -1,5 +1,6 @@
 <script lang="ts">
     import { onMount } from 'svelte';
+    import { beforeNavigate } from '$app/navigation';
     import { settingsStore } from '$lib/stores/settings';
     import type { UserSettings } from '$lib/api/tradeApi';
     import { hapticLight, hapticSuccess, hapticError, hapticSelection } from '$lib/telegram/haptics';
@@ -8,6 +9,7 @@
     import Card from '$lib/components/ui/Card.svelte';
     import Button from '$lib/components/ui/Button.svelte';
     import SectionHeader from '$lib/components/ui/SectionHeader.svelte';
+    import EffectiveConstraintsCard from './EffectiveConstraintsCard.svelte';
 
     let tab: 'trading' | 'limits' | 'trailing' | 'features' = 'trading';
     let selectedTab: typeof tab = tab;
@@ -22,6 +24,16 @@
     let draftUser: UserSettings | null = null;
     let saveError: string | null = null;
     let saveSuccess = false;
+
+    beforeNavigate(({ cancel }) => {
+        if (dirty && !window.confirm('Есть несохранённые настройки. Выйти без сохранения?')) cancel();
+    });
+
+    function beforeUnload(event: BeforeUnloadEvent) {
+        if (!dirty) return;
+        event.preventDefault();
+        event.returnValue = '';
+    }
 
     onMount(() => {
         settingsStore.load();
@@ -104,6 +116,8 @@
     }
 </script>
 
+<svelte:window on:beforeunload={beforeUnload} />
+
 <div class="stack">
     <div class="topbar">
         <div>
@@ -136,6 +150,7 @@
             columns={4}
             size="sm"
     />
+
 
     {#if saveError}
         <Card variant="error">
@@ -380,6 +395,7 @@
         </Card>
     {/if}
     </fieldset>
+    <EffectiveConstraintsCard risk={$settingsStore.data?.settings.TradingSettings.risk_pct} positions={$settingsStore.data?.settings.TradingSettings.max_open_positions} />
 </div>
 
 <style>
@@ -396,7 +412,7 @@
         top: 0;
         z-index: 10;
         padding: 8px 0;
-        background: var(--bg, #030917);
+        background: var(--bg);
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
@@ -406,13 +422,13 @@
     .page-title {
         font-size: 18px;
         font-weight: 700;
-        color: var(--text-main, #e5e7eb);
+        color: var(--text-main);
     }
 
     .page-sub {
         margin-top: 2px;
         font-size: 12px;
-        color: var(--text-muted, rgba(255, 255, 255, 0.45));
+        color: var(--text-muted);
     }
 
     .top-actions {
@@ -428,13 +444,13 @@
     .title {
         font-size: 14px;
         font-weight: 600;
-        color: var(--text-main, #e5e7eb);
+        color: var(--text-main);
     }
 
     .sub {
         margin-top: 2px;
         font-size: 12px;
-        color: var(--text-muted, rgba(255, 255, 255, 0.45));
+        color: var(--text-muted);
     }
 
     .form-grid {
@@ -450,7 +466,7 @@
         flex-direction: column;
         gap: 6px;
         font-size: 13px;
-        color: var(--text-soft, rgba(255, 255, 255, 0.82));
+        color: var(--text-soft);
     }
 
     .field input[type='text'],
@@ -460,9 +476,9 @@
         min-width: 0;
         box-sizing: border-box;
         border-radius: 12px;
-        border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
-        background: rgba(255, 255, 255, 0.03);
-        color: var(--text-main, #fff);
+        border: 1px solid var(--border);
+        background: var(--bg-soft);
+        color: var(--text-main);
         padding: 0 12px;
         font-size: 14px;
     }
@@ -474,16 +490,16 @@
         justify-content: space-between;
         border-radius: 14px;
         padding: 12px;
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+        background: var(--bg-soft);
+        border: 1px solid var(--border);
     }
 
     .group {
         margin-top: 14px;
         border-radius: 16px;
         padding: 10px;
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+        background: var(--bg-soft);
+        border: 1px solid var(--border);
     }
 
     .group-title {
@@ -492,7 +508,7 @@
         align-content: center;
         font-size: 14px;
         font-weight: 600;
-        color: var(--text-main, #fff);
+        color: var(--text-main);
     }
 
     .toggle-list {
@@ -509,10 +525,10 @@
         gap: 12px;
         border-radius: 14px;
         padding: 12px;
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+        background: var(--bg-soft);
+        border: 1px solid var(--border);
         font-size: 14px;
-        color: var(--text-soft, rgba(255, 255, 255, 0.85));
+        color: var(--text-soft);
     }
 
     @media (max-width: 480px) {

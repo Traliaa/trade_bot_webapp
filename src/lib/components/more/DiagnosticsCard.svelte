@@ -82,7 +82,7 @@
         padding: 10px 12px;
         border-radius: 14px;
         background: var(--tg-button);
-        color: var(--tg-button-text, #fff);
+        color: var(--tg-button-text);
         border: none;
         font-weight: 700;
         font-size: 13px;

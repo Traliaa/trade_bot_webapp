@@ -18,6 +18,8 @@
     }
 
     .app-content {
-        padding: 12px 12px 92px;
+        padding: 16px 16px calc(100px + env(safe-area-inset-bottom));
+        max-width: 960px;
+        margin: 0 auto;
     }
 </style>

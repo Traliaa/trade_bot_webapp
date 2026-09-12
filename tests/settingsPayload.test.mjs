@@ -26,3 +26,9 @@ test('settings round trip preserves trailing guard fields and server field names
     assert.equal('be_trigger_r' in body.user.settings.TrailingConfig, false);
     assert.deepEqual(user, before);
 });
+
+test('ordinary settings requests never contain OKX credentials', () => {
+    const result = settingsPayload({settings:{TradingSettings:{okx_api_key:'secret-key',okx_api_secret:'secret-value',okx_passphrase:'secret-pass',confirm_timeout:'1m',cooldown_per_symbol:'10m'},TrailingConfig:{},FeatureFlags:{}}});
+    assert.equal(JSON.stringify(result).includes('secret-'), false);
+    assert.equal('okx_api_key' in result.user.settings.TradingSettings, false);
+});

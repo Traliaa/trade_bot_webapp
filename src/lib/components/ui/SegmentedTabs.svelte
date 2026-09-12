@@ -31,8 +31,8 @@
         gap: 8px;
         padding: 4px;
         border-radius: 16px;
-        background: var(--bg-soft, #111827);
-        border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+        background: var(--bg-soft);
+        border: 1px solid var(--border);
     }
 
     .tabs.sm {
@@ -46,7 +46,7 @@
         border: 0;
         border-radius: 12px;
         background: transparent;
-        color: var(--text-muted, rgba(255, 255, 255, 0.6));
+        color: var(--text-muted);
         transition: 0.15s ease;
         font-weight: 500;
     }
@@ -62,7 +62,7 @@
     }
 
     .tabs button.active {
-        background: var(--accent, #2563eb);
-        color: #fff;
+        background: var(--accent);
+        color: var(--accent-text);
     }
 </style>

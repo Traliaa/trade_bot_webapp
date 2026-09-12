@@ -15,6 +15,7 @@
     import StatusBadge from '$lib/components/ui/StatusBadge.svelte';
     import SectionHeader from '$lib/components/ui/SectionHeader.svelte';
     import CompactTradeCard from '$lib/components/deals/CompactTradeCard.svelte';
+    import ServiceStatusCard from './ServiceStatusCard.svelte';
     async function loadInitial() {
         await Promise.all([
             settingsStore.load(),
@@ -167,6 +168,7 @@
 </script>
 
 <div class="stack">
+    <ServiceStatusCard />
     <div class="grid2">
         <Card>
             <div class="stat-label">Баланс</div>
@@ -219,8 +221,8 @@
 
     <Card>
         <SectionHeader
-                title="Статус и сигнал"
-                subtitle="Подключение и активность стратегии"
+                title="Торговля аккаунта"
+                subtitle="Настройка аккаунта и последний сигнал"
         >
             <svelte:fragment slot="actions">
                 <div class="header-actions">
@@ -242,8 +244,8 @@
                     valueTone={signal ? 'default' : 'muted'}
             />
             <InfoRow
-                    label="Состояние сервиса"
-                    value={serviceError ? 'Ошибка загрузки' : $historyStore.botRunning ? 'Подключен' : 'Остановлен'}
+                    label="Автоматические входы"
+                    value={serviceError ? 'Не удалось проверить' : $historyStore.botRunning ? 'Включены' : 'Выключены'}
                     valueTone={serviceError ? 'danger' : $historyStore.botRunning ? 'success' : 'muted'}
             />
             <InfoRow label="Биржа" value="OKX" />
@@ -361,28 +363,28 @@
 
     .stat-label {
         font-size: 11px;
-        color: rgba(255, 255, 255, 0.45);
+        color: var(--text-muted);
     }
 
     .stat-value {
         margin-top: 4px;
         font-size: 20px;
         font-weight: 600;
-        color: #fff;
+        color: var(--text-main);
         line-height: 1.2;
     }
 
     .stat-sub {
         margin-top: 4px;
         font-size: 12px;
-        color: rgba(255, 255, 255, 0.45);
+        color: var(--text-muted);
     }
 
     .mini-value {
         margin-top: 6px;
         font-size: 18px;
         font-weight: 600;
-        color: #fff;
+        color: var(--text-main);
         line-height: 1.2;
     }
 
@@ -395,11 +397,11 @@
 
 
     .profit {
-        color: #34d399;
+        color: var(--success);
     }
 
     .loss {
-        color: #fb7185;
+        color: var(--danger);
     }
 
     /*.bars {*/
@@ -410,7 +412,7 @@
     /*    margin-top: 12px;*/
     /*    padding: 12px;*/
     /*    border-radius: 14px;*/
-    /*    background: rgba(255, 255, 255, 0.03);*/
+    /*    background: var(--bg-soft);*/
     /*}*/
 
     /*.bar-col {*/
@@ -427,7 +429,7 @@
     /*    display: flex;*/
     /*    align-items: end;*/
     /*    border-radius: 10px;*/
-    /*    background: rgba(255, 255, 255, 0.04);*/
+    /*    background: var(--bg-soft);*/
     /*    overflow: hidden;*/
     /*}*/
 
@@ -437,16 +439,16 @@
     /*}*/
 
     /*.bar-positive {*/
-    /*    background: rgba(52, 211, 153, 0.85);*/
+    /*    background: var(--success-soft);*/
     /*}*/
 
     /*.bar-negative {*/
-    /*    background: rgba(251, 113, 133, 0.85);*/
+    /*    background: var(--danger-soft);*/
     /*}*/
 
     /*.bar-label {*/
     /*    font-size: 10px;*/
-    /*    color: rgba(255, 255, 255, 0.35);*/
+    /*    color: var(--text-muted);*/
     /*}*/
 
 
@@ -461,14 +463,14 @@
 
     .empty {
         font-size: 13px;
-        color: rgba(255, 255, 255, 0.55);
+        color: var(--text-muted);
     }
 
 
 
     .error-text {
         font-size: 13px;
-        color: #fca5a5;
+        color: var(--danger);
     }
 
     .pnl-switch {
@@ -483,15 +485,15 @@
         line-height: 1;
         padding: 7px 2px;
         border-radius: 8px;
-        border: 1px solid rgba(255,255,255,0.08);
-        background: rgba(255,255,255,0.04);
-        color: var(--text-muted, #94a3b8);
+        border: 1px solid var(--border);
+        background: var(--bg-soft);
+        color: var(--text-muted);
         cursor: pointer;
     }
 
     .pnl-switch button.selected {
-        background: rgba(37,99,235,0.22);
-        border-color: rgba(96,165,250,0.28);
-        color: #60a5fa;
+        background: var(--accent-soft);
+        border-color: var(--accent-soft);
+        color: var(--accent);
     }
 </style>
