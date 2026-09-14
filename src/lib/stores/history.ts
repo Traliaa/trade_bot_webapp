@@ -90,7 +90,8 @@ function createHistoryStore() {
                     trades: recentTrades
                         ? mapTradeRecordsToUiTrades(recentTrades.trades ?? [])
                         : state.trades,
-                    stats: tradeStats ? mapTradeStatsToUi(tradeStats.stats) : state.stats,
+                    // A failed refresh must not present cached totals as current.
+                    stats: tradeStats?.stats ? mapTradeStatsToUi(tradeStats.stats) : null,
                     lastUpdatedAt: hasFreshData ? new Date().toISOString() : state.lastUpdatedAt
                 };
             });

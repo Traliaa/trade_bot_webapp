@@ -9,6 +9,8 @@ const user = {id: 123, telegram_id: 123, name: 'ДЕМО — тестовые д
     FeatureFlags: {near_tp_protect_enabled: false, simulate_before_entry: false, deal_chart_enabled: false, auto_recommend_enabled: false, pro_mode: false}
 }};
 let state = 'ready';
+let statsUnavailable = false;
+const stats = {...Object.fromEntries(['total_r','avg_r','median_r','avg_duration_sec','avg_mfe_r','avg_mae_r','tp_count','sl_count','break_even_count','lock_profit_count','partial_exit_count','time_stop_early_count','time_stop_stale_count','manual_close_count','recovery_close_count','force_close_count','unknown_close_count','partial_trades','best_trade_r','worst_trade_r'].map(key => [key, 0])),total_trades:1205,closed_trades:1205,open_trades:0,total_pnl:-51.93,avg_pnl:-.0431,wins:617,losses:582,breakeven_trades:6,win_rate:51.2,profit_factor:.9};
 const started = new Date().toISOString();
 createServer((req, res) => {
     res.setHeader('Access-Control-Allow-Origin', 'http://127.0.0.1:5191');
@@ -24,14 +26,16 @@ createServer((req, res) => {
         state = url.searchParams.get('value') ?? 'ready';
         res.end('{}'); return;
     }
+    if (url.pathname === '/__test/stats' && req.method === 'POST') {statsUnavailable = url.searchParams.get('value') === 'error'; res.end('{}'); return;}
+    if (url.pathname === '/api/stats' && statsUnavailable) {res.writeHead(503);res.end(JSON.stringify({error:'Статистика временно недоступна'}));return;}
     if (url.pathname === '/api/dev/session') {res.end(JSON.stringify({token: 'local-fixture-not-a-real-token'})); return;}
     if (req.method !== 'GET') {res.writeHead(409); res.end(JSON.stringify({error: 'Демо: изменение настроек и торговые действия отключены'})); return;}
     const fixtures = {
         '/api/me': {tg_user_id: 123, username: 'local_demo', is_admin: true},
         '/api/settings': {setting: user, connection:{configured:true}},
         '/api/service/status': {state, checked_at: now, started_at: started, version: 'demo-fixture', warmup_done: state !== 'preparing', progress: state === 'preparing' ? 42 : 100, instruments: 77, market_updated_at: state === 'degraded' ? started : now, market_fresh: state !== 'degraded', database_ok: true, events: [{state:'preparing', at: started}, {state:'ready', at: now}]},
-        '/api/status': {bot_running: false, account: {TotalEquity: 100, AvailableBalance: 100, FrozenBalance: 0, UnrealizedPnL: 0, RealizedPnL: 2.5, UpdatedAt: now}, open_trades: [], last_signal: {symbol: 'ETH-USDT-SWAP', side: 'buy', price: 2500, created_at: now}},
-        '/api/open_trades': {trades: []}, '/api/trades': {trades: []}, '/api/positions': {positions: []}, '/api/stats': {total: 0},
+        '/api/status': {bot_running: false, account: {TotalEquity: 58.23, AvailableBalance: 58.23, FrozenBalance: 0, UnrealizedPnL: 0, RealizedPnL: 0, UpdatedAt: now}, open_trades: [], last_signal: {symbol: 'ETH-USDT-SWAP', side: 'buy', price: 2500, created_at: now}},
+        '/api/open_trades': {trades: []}, '/api/trades': {trades: []}, '/api/positions': {positions: []}, '/api/stats': {stats},
         '/api/strategy/runtime': {runtime: {}, warmup_done: true}, '/api/strategy/rejects': {total: 0, top: [], from: started, to: now}, '/api/strategy/tune/mode': {mode: 2},
         '/api/strategy/execution': {scope:'current_process',counts:{signals_received:12,account_candidates:12,position_limit:8,order_attempts:4,order_error:1,opened:3}}
     };

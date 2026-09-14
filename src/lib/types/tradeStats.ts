@@ -1,14 +1,14 @@
 export type UiTradeStats = {
-    totalTrades: number;
-    openTrades: number;
-    closedTrades: number;
+    totalTrades: number | null;
+    openTrades: number | null;
+    closedTrades: number | null;
 
     wins: number;
     losses: number;
     breakevenTrades: number;
     winRate: number;
 
-    totalPnL: number;
+    totalPnL: number | null;
     avgPnL: number;
     profitFactor: number;
 
@@ -38,5 +38,5 @@ export type UiTradeStats = {
     bestTradeR: number;
     worstTradeR: number;
 
-    openPnL: number;
+    openPnL: number | null;
 };

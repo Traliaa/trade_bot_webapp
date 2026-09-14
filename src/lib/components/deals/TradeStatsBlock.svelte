@@ -159,7 +159,7 @@
 
     .metrics-grid {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
     }
 
@@ -169,6 +169,7 @@
     }
 
     .metric {
+        min-width: 0;
         border-radius: 14px;
         background: var(--bg-soft);
         border: 1px solid var(--border);
@@ -195,7 +196,9 @@
         font-weight: 700;
         line-height: 1.15;
         color: var(--text-main);
-        word-break: break-word;
+        white-space: nowrap;
+        overflow-x: auto;
+        font-variant-numeric: tabular-nums;
     }
 
     .value.small {

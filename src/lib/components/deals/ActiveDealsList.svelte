@@ -45,7 +45,7 @@
     <Card>
         <SectionHeader
                 title="Открытые позиции"
-                subtitle={$historyStore.loading ? 'Загрузка...' : `Сейчас открыто ${uiTrades.length}`}
+                subtitle={$historyStore.error ? 'Количество недоступно' : $historyStore.loading ? 'Загрузка...' : `Сейчас открыто ${uiTrades.length}`}
         >
             <svelte:fragment slot="actions">
                 <Button variant="ghost" on:click={refresh} disabled={$historyStore.loading}>

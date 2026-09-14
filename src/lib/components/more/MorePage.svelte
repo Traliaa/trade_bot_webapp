@@ -13,9 +13,8 @@
     <h1>Ещё</h1>
     <Card>
         <nav aria-label="Управление и диагностика">
-            <a href={resolve('/more/status')}><span>Состояние бота<small>Подготовка, рыночные данные и журнал</small></span><span aria-hidden="true">→</span></a>
             <a href={resolve('/more/connection')}><span>Подключение OKX<small>Управление API-ключами</small></span><span aria-hidden="true">→</span></a>
-            {#if $adminAccess}<a href={resolve('/admin')}><span>Администрирование<small>Тюн и причины отказов стратегии</small></span><span aria-hidden="true">→</span></a>{/if}
+            {#if $adminAccess}<a href={resolve('/admin')}><span>Администрирование<small>Состояние, диагностика и тюн стратегии</small></span><span aria-hidden="true">→</span></a>{/if}
         </nav>
     </Card>
     <AppearanceCard />

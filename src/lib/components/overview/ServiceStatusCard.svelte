@@ -5,7 +5,9 @@
     import { startVisibilityPoller } from '$lib/utils/visibilityPoller';
     import Card from '$lib/components/ui/Card.svelte';
     import Button from '$lib/components/ui/Button.svelte';
+    import { adminAccess } from '$lib/auth/admin';
     export let detailed = false;
+    export let compact = false;
     let data: ServiceStatus | null = null;
     let loading = false;
     let error: string | null = null;
@@ -43,6 +45,13 @@
     }
 </script>
 
+{#if compact}
+    <div class="compact-status" class:healthy class:warning={!healthy} role="status">
+        <span><span aria-hidden="true">●</span> {title}</span>
+        <button type="button" on:click={load} disabled={loading} aria-label="Обновить состояние сервиса">↻</button>
+    </div>
+    {#if !healthy && data && !error && !stale}<p class="hint" role="alert">{data.state === 'preparing' ? `Подготовка: ${data.progress}%` : 'Проверяем соединение и свежесть данных. Статус торговли может быть неполным.'}</p>{/if}
+{:else}
 <Card>
     <div class="heading"><h2 class:healthy>{title}</h2><Button variant="ghost" on:click={load} disabled={loading}>{loading ? 'Проверка…' : 'Обновить'}</Button></div>
     {#if error}<p role="alert" class="error">{error}</p>{/if}
@@ -70,10 +79,15 @@
             {:else}<p class="hint">Событий пока нет.</p>{/each}
         {/if}
     {/if}
-    {#if !detailed}<a href={resolve('/more/status')}>Состояние и диагностика →</a>{/if}
+    {#if !detailed && $adminAccess}<a href={resolve('/admin')}>Состояние и диагностика →</a>{/if}
 </Card>
+{/if}
 
 <style>
+    .compact-status {display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;min-height:40px;}
+    .compact-status > span {min-width:0;}
+    .compact-status button {background:var(--bg-card);border:1px solid var(--border);border-radius:12px;color:var(--text-main);min-width:44px;min-height:44px;font-size:20px;cursor:pointer;}
+    .warning {color:var(--warning);}
     .heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
     h2 { font-size:16px; margin:0; font-weight:600; }
     h3 { font-size:15px; margin:20px 0 8px; }

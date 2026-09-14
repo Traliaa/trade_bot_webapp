@@ -64,6 +64,8 @@ try {
     await command('Runtime.enable');
     await command('Page.enable');
     await command('Emulation.setDeviceMetricsOverride', {width: 390, height: 844, deviceScaleFactor: 1, mobile: true});
+    await fetch('http://127.0.0.1:5190/__test/stats?value=ready', {method:'POST'});
+    await fetch('http://127.0.0.1:5190/__test/state?value=ready', {method:'POST'});
     await navigate('/more');
     await until("document.body.innerText.includes('Оформление')");
     await clickButton('Светлая');
@@ -82,6 +84,37 @@ try {
     await command('Emulation.setEmulatedMedia', {features: [{name: 'prefers-color-scheme', value: 'dark'}]});
     await until("document.documentElement.dataset.theme === 'dark'");
     console.log('PASS: both themes, saved preference, live OS auto changes');
+
+    await navigate('/');
+    await until("document.querySelector('.account-metrics')?.innerText.includes('-51,93')");
+    assert.ok(await evaluate("document.querySelector('.account-metrics').innerText.includes('1 205')"), 'overview uses complete closed count');
+    assert.equal(await evaluate("document.body.innerText.includes('База данных')"), false, 'technical diagnostics still on overview');
+    assert.ok(await evaluate("document.querySelector('select[aria-label=\"Цветовая тема\"]')?.getBoundingClientRect().bottom < 120"), 'theme control hidden below fold');
+    await evaluate("{ const theme = document.querySelector('select[aria-label=\"Цветовая тема\"]'); theme.value='light'; theme.dispatchEvent(new Event('change',{bubbles:true})); }");
+    await until("document.documentElement.dataset.theme === 'light'");
+    await screenshot('overview-light');
+    await evaluate("{ const theme = document.querySelector('select[aria-label=\"Цветовая тема\"]'); theme.value='dark'; theme.dispatchEvent(new Event('change',{bubbles:true})); }");
+    await until("document.documentElement.dataset.theme === 'dark'");
+    await screenshot('overview-dark');
+    for (const width of [320, 390]) {
+        await command('Emulation.setDeviceMetricsOverride', {width,height:640,deviceScaleFactor:1,mobile:true});
+        await noOverflow();
+        assert.ok(await evaluate("Array.from(document.querySelectorAll('.pnl')).every(e => getComputedStyle(e).whiteSpace === 'nowrap' && e.scrollWidth <= e.clientWidth)"), 'PnL clipped or split');
+        await screenshot(`overview-${width}`);
+    }
+    await fetch('http://127.0.0.1:5190/__test/stats?value=error', {method:'POST'});
+    await clickButton('Обновить');
+    await until("document.querySelector('.account-metrics').innerText.includes('Нет данных')");
+    assert.equal(await evaluate("document.querySelector('.account-metrics').innerText.includes('-51,93')"), false, 'stale PnL still shown as current');
+    assert.equal(await evaluate("document.body.innerText.includes('Сейчас открыто 0')"), false, 'failed refresh claims zero open positions');
+    await navigate('/deals');
+    await until("document.body.innerText.includes('Количество недоступно')");
+    assert.equal(await evaluate("document.body.innerText.includes('Сейчас открыто 0')"), false, 'deals page claims zero during failed refresh');
+    await fetch('http://127.0.0.1:5190/__test/stats?value=ready', {method:'POST'});
+    await navigate('/');
+    await until("document.querySelector('.account-metrics')?.innerText.includes('-51,93')");
+    console.log('PASS: overview totals, visible theme, narrow metrics, stats failure and recovery');
+    await command('Emulation.setDeviceMetricsOverride', {width:390,height:844,deviceScaleFactor:1,mobile:true});
 
     await navigate('/strategy');
     await until("document.body.innerText.includes('Вход в сделку')");
@@ -154,6 +187,10 @@ try {
     assert.deepEqual(exceptions, [], 'uncaught browser exceptions');
     console.log('PASS: server caps, analyzed coin list, blank write-only keys and safe save failure');
     await navigate('/admin');
+    await until("document.querySelector('details.diagnostics summary')");
+    await evaluate("document.querySelector('details.diagnostics summary').click()");
+    await until("document.body.innerText.includes('База данных') && document.body.innerText.includes('Журнал подготовки')");
+    await evaluate("document.querySelector('details.diagnostics summary').click()");
     await until("document.body.innerText.includes('От сигнала до сделки') && document.body.innerText.includes('Позиций открыто')");
     await noOverflow();
     await screenshot('admin-funnel-dark');

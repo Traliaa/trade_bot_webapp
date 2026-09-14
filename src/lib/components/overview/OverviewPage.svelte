@@ -16,6 +16,7 @@
     import SectionHeader from '$lib/components/ui/SectionHeader.svelte';
     import CompactTradeCard from '$lib/components/deals/CompactTradeCard.svelte';
     import ServiceStatusCard from './ServiceStatusCard.svelte';
+    import OverviewMetrics from './OverviewMetrics.svelte';
     async function loadInitial() {
         await Promise.all([
             settingsStore.load(),
@@ -43,14 +44,6 @@
     async function refresh() {
         hapticLight();
         await loadInitial();
-    }
-
-    function formatMoney(v?: number | null, digits = 2): string {
-        if (typeof v !== 'number' || Number.isNaN(v)) return '—';
-        return `${v.toLocaleString('ru-RU', {
-            minimumFractionDigits: 0,
-            maximumFractionDigits: digits
-        })} USDT`;
     }
 
     function formatNum(v?: number | null, digits = 2): string {
@@ -94,28 +87,7 @@
     $: account = $historyStore.account ?? null;
     $: statsData = $historyStore.stats ?? null;
     $: openTrades = $historyStore.openTrades ?? [];
-    $: closedTrades = ($historyStore.trades ?? []).filter((t) => t.isClosed);
-
     $: balanceValue = account?.totalEquity;
-    $: balance = formatMoney(balanceValue);
-    let pnlMode: 'realized' | 'unrealized' = 'realized';
-
-    $: unrealizedPnL =
-        typeof account?.unrealizedPnL === 'number'
-            ? formatPnl(account?.unrealizedPnL)
-            : '—';
-
-    $: realizedPnL =
-        typeof account?.realizedPnL === 'number'
-            ? formatPnl(account?.realizedPnL)
-            : '—';
-
-    $: pnlValue = pnlMode === 'realized' ? realizedPnL : unrealizedPnL;
-
-    $: pnlNumber =
-        pnlMode === 'realized'
-            ? account?.realizedPnL
-            : account?.unrealizedPnL;
 
     $: totalTrades =
         typeof statsData?.totalTrades === 'number'
@@ -125,12 +97,12 @@
     $: openTradesCount =
         typeof statsData?.openTrades === 'number'
             ? `${statsData.openTrades}`
-            : `${openTrades.length}`;
+            : 'Нет данных';
 
     $: closedTradesCount =
         typeof statsData?.closedTrades === 'number'
             ? `${statsData.closedTrades}`
-            : `${closedTrades.length}`;
+            : 'Нет данных';
 
     $: winrate =
         typeof statsData?.winRate === 'number'
@@ -168,56 +140,9 @@
 </script>
 
 <div class="stack">
-    <ServiceStatusCard />
-    <div class="grid2">
-        <Card>
-            <div class="stat-label">Баланс</div>
-            <div class="stat-value">{balance}</div>
-            <div class="stat-sub">
-                {#if balanceValue != null}
-                    Баланс по аккаунту
-                {:else if $historyStore.loading}
-                    Загружаем баланс...
-                {:else}
-                    Баланс недоступен
-                {/if}
-            </div>
-        </Card>
-
-        <Card>
-            <div class="stat-label">P&amp;L</div>
-
-            <div class="pnl-switch">
-                <button
-                        class:selected={pnlMode === 'realized'}
-                        on:click={() => (pnlMode = 'realized')}
-                >
-                    Закрытые
-                </button>
-
-                <button
-                        class:selected={pnlMode === 'unrealized'}
-                        on:click={() => (pnlMode = 'unrealized')}
-                >
-                    Открытые
-                </button>
-            </div>
-
-            <div
-                    class="stat-value"
-                    class:profit={typeof pnlNumber === 'number' && pnlNumber > 0}
-                    class:loss={typeof pnlNumber === 'number' && pnlNumber < 0}
-            >
-                {pnlValue}
-            </div>
-
-            <div class="stat-sub">
-                {pnlMode === 'realized'
-                    ? 'По закрытым сделкам'
-                    : 'По открытым позициям'}
-            </div>
-        </Card>
-    </div>
+    <ServiceStatusCard compact />
+    <OverviewMetrics balance={balanceValue} stats={statsData} />
+    {#if $historyStore.error}<p class="data-warning" role="alert">Не все данные удалось обновить: {$historyStore.error}</p>{/if}
 
     <Card>
         <SectionHeader
@@ -293,7 +218,7 @@
     <Card>
         <SectionHeader
                 title="Активные сделки"
-                subtitle={`Сейчас открыто ${openTrades.length}`}
+                subtitle={$historyStore.error ? 'Количество недоступно' : $historyStore.loading ? 'Загрузка...' : `Сейчас открыто ${openTrades.length}`}
         >
             <svelte:fragment slot="actions">
                 <Button variant="ghost" on:click={() => goto(resolve('/deals'))}>
@@ -333,16 +258,7 @@
         gap: 12px;
     }
 
-    .grid2 {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-    }
-
-    .grid2 :global(.ui-card) {
-        padding: 12px;
-        min-width: 0;
-    }
+    .data-warning {margin:0;font-size:13px;color:var(--warning);line-height:1.4;}
 
     .header-actions {
         display: flex;
@@ -366,19 +282,6 @@
         color: var(--text-muted);
     }
 
-    .stat-value {
-        margin-top: 4px;
-        font-size: 20px;
-        font-weight: 600;
-        color: var(--text-main);
-        line-height: 1.2;
-    }
-
-    .stat-sub {
-        margin-top: 4px;
-        font-size: 12px;
-        color: var(--text-muted);
-    }
 
     .mini-value {
         margin-top: 6px;
@@ -386,12 +289,14 @@
         font-weight: 600;
         color: var(--text-main);
         line-height: 1.2;
+        white-space: nowrap;
+        overflow-x: auto;
     }
 
     .stats-grid {
         margin-top: 12px;
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
     }
 
@@ -473,27 +378,4 @@
         color: var(--danger);
     }
 
-    .pnl-switch {
-        margin-top: 8px;
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 4px;
-    }
-
-    .pnl-switch button {
-        font-size: 10px;
-        line-height: 1;
-        padding: 7px 2px;
-        border-radius: 8px;
-        border: 1px solid var(--border);
-        background: var(--bg-soft);
-        color: var(--text-muted);
-        cursor: pointer;
-    }
-
-    .pnl-switch button.selected {
-        background: var(--accent-soft);
-        border-color: var(--accent-soft);
-        color: var(--accent);
-    }
 </style>

@@ -1,18 +1,25 @@
 import type { TradeStats } from '$lib/api/tradeApi';
 import type { UiTradeStats } from '$lib/types/tradeStats';
 
-export function mapTradeStatsToUi(stats: TradeStats): UiTradeStats {
+function finite(value: unknown): number | null {
+    return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+
+export function mapTradeStatsToUi(stats: Partial<TradeStats> = {}): UiTradeStats {
+    // Go's open_pnl uses omitempty: a successful stats payload omits genuine zero.
+    const hasTotals = [stats.total_trades, stats.open_trades, stats.closed_trades, stats.total_pnl]
+        .every(value => finite(value) !== null);
     return {
-        totalTrades: stats.total_trades ?? 0,
-        openTrades: stats.open_trades ?? 0,
-        closedTrades: stats.closed_trades ?? 0,
+        totalTrades: finite(stats.total_trades),
+        openTrades: finite(stats.open_trades),
+        closedTrades: finite(stats.closed_trades),
 
         wins: stats.wins ?? 0,
         losses: stats.losses ?? 0,
         breakevenTrades: stats.breakeven_trades ?? 0,
         winRate: stats.win_rate ?? 0,
 
-        totalPnL: stats.total_pnl ?? 0,
+        totalPnL: finite(stats.total_pnl),
         avgPnL: stats.avg_pnl ?? 0,
         profitFactor: stats.profit_factor ?? 0,
 
@@ -42,6 +49,6 @@ export function mapTradeStatsToUi(stats: TradeStats): UiTradeStats {
         bestTradeR: stats.best_trade_r ?? 0,
         worstTradeR: stats.worst_trade_r ?? 0,
 
-        openPnL: stats.open_pnl ?? 0
+        openPnL: stats.open_pnl === undefined && hasTotals ? 0 : finite(stats.open_pnl)
     };
 }
