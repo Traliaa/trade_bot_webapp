@@ -2,9 +2,11 @@
     import type { UiTradeStats } from '$lib/types/tradeStats';
     export let balance: number | null | undefined = null;
     export let stats: UiTradeStats | null = null;
+    export let balanceLoading = false;
+    export let statsLoading = false;
 
-    function number(value: number | null | undefined, signed = false): string {
-        if (typeof value !== 'number' || !Number.isFinite(value)) return 'Нет данных';
+    function number(value: number | null | undefined, signed = false, loading = false): string {
+        if (typeof value !== 'number' || !Number.isFinite(value)) return loading ? 'Загрузка…' : 'Нет данных';
         return `${signed && value > 0 ? '+' : ''}${value.toLocaleString('ru-RU', {maximumFractionDigits: 2})}`;
     }
     $: results = [
@@ -14,16 +16,16 @@
 </script>
 
 <section class="account-metrics" aria-label="Баланс и результат сделок">
-    <div class="balance-card">
+    <div class="balance-card" aria-busy={balanceLoading}>
         <span class="label">Баланс аккаунта</span>
-        <div class="balance-value">{number(balance)} <span class="unit">USDT</span></div>
+        <div class="balance-value">{number(balance, false, balanceLoading)} <span class="unit">USDT</span></div>
         <span class="hint">Средства на OKX</span>
     </div>
     <div class="results">
         {#each results as result}
-            <div class="result-card" aria-label={result.label}>
-                <div class="result-heading"><span>{result.label}</span><span class="count" aria-label="Количество сделок">{number(result.count)}</span></div>
-                <div class="pnl" class:profit={result.pnl != null && result.pnl > 0} class:loss={result.pnl != null && result.pnl < 0}>{number(result.pnl, true)}</div>
+            <div class="result-card" aria-label={result.label} aria-busy={statsLoading}>
+                <div class="result-heading"><span>{result.label}</span><span class="count" aria-label="Количество сделок">{number(result.count, false, statsLoading)}</span></div>
+                <div class="pnl" class:profit={result.pnl != null && result.pnl > 0} class:loss={result.pnl != null && result.pnl < 0}>{number(result.pnl, true, statsLoading)}</div>
                 <span class="unit">P&amp;L · USDT</span>
                 <span class="hint">{result.detail}</span>
             </div>

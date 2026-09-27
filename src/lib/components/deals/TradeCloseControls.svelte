@@ -31,7 +31,7 @@
         if (terminal(value.status)) {
             localStorage.removeItem(key);
             pending = null;
-            void historyStore.loadAll();
+            void historyStore.loadAll(20, { fresh: true });
         } else {
             pending = { request_id: value.request_id, fraction: value.fraction };
             localStorage.setItem(key, JSON.stringify(pending));

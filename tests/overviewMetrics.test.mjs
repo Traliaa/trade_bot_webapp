@@ -57,3 +57,12 @@ test('unavailable statistics display no data rather than invented zero results',
     assert.match(html, /Нет данных/);
     assert.doesNotMatch(html, />0</);
 });
+
+test('initial loading is distinct from missing data and does not hide a ready balance', async () => {
+    const pending = await metrics({balance:null, stats:null, balanceLoading:true, statsLoading:true});
+    assert.match(pending, /Загрузка/);
+    assert.doesNotMatch(pending, /Нет данных/);
+    const partial = await metrics({balance:63.5, stats:null, balanceLoading:false, statsLoading:true});
+    assert.match(partial, /63,5/);
+    assert.match(partial, /Загрузка/);
+});

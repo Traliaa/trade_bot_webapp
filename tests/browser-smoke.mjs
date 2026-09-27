@@ -106,7 +106,7 @@ try {
     await clickButton('Обновить');
     await until("document.querySelector('.account-metrics').innerText.includes('Нет данных')");
     assert.equal(await evaluate("document.querySelector('.account-metrics').innerText.includes('-51,93')"), false, 'stale PnL still shown as current');
-    assert.equal(await evaluate("document.body.innerText.includes('Сейчас открыто 0')"), false, 'failed refresh claims zero open positions');
+    assert.equal(await evaluate("document.body.innerText.includes('Сейчас открыто 0')"), true, 'stats failure hides successfully loaded positions');
     await navigate('/deals');
     await until("document.body.innerText.includes('Количество недоступно')");
     assert.equal(await evaluate("document.body.innerText.includes('Сейчас открыто 0')"), false, 'deals page claims zero during failed refresh');
@@ -146,7 +146,7 @@ try {
 
     await command('Emulation.setDeviceMetricsOverride', {width: 390, height: 844, deviceScaleFactor: 1, mobile: true});
     await navigate('/more/status');
-    await until("document.body.innerText.includes('Система работает')");
+    await until("document.body.innerText.includes('Сервис доступен')");
     assert.ok(await evaluate("document.body.innerText.includes('Анализируемые монеты')"));
     await evaluate("Array.from(document.querySelectorAll('summary')).find(e => e.textContent.includes('Показать список монет')).click()");
     await until("document.body.innerText.includes('BTC-USDT-SWAP')");
@@ -168,7 +168,7 @@ try {
     await screenshot('status-offline-dark');
     await command('Network.emulateNetworkConditions', {offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1});
     await clickButton('Обновить');
-    await until("document.body.innerText.includes('Система работает')");
+    await until("document.body.innerText.includes('Сервис доступен')");
     assert.deepEqual(exceptions, [], 'uncaught browser exceptions');
     console.log('PASS: fresh data, stale market, network failure and recovery');
     await navigate('/more/connection');

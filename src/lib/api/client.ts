@@ -31,32 +31,48 @@ export async function api<T>(path: string, opts: ApiOptions = {}): Promise<T> {
         const initData = window.Telegram?.WebApp?.initData;
         if (initData) headers["X-Tg-Init-Data"] = initData;
     }
-    // console.log("[api request]", {
-    //     path,
-    //     tokenValue,
-    //     headers
-    // });
-    const res = await fetch(url, {
-        ...opts,
-        headers,
-        credentials: "include",
-    });
-
-    const text = await res.text();
-    let data: any = null;
+    // Bound reads (including body download), but do not change mutation semantics
+    // or retry financial operations when their outcome is unknown.
+    const isRead = ['GET', 'HEAD'].includes((opts.method ?? 'GET').toUpperCase());
+    const controller = isRead ? new AbortController() : null;
+    const forwardAbort = () => controller?.abort(opts.signal?.reason);
+    if (opts.signal?.aborted) forwardAbort();
+    else opts.signal?.addEventListener('abort', forwardAbort, { once: true });
+    let timedOut = false;
+    const timeout = controller ? setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+    }, 15000) : null;
     try {
-        data = text ? JSON.parse(text) : null;
-    } catch {
-        data = text;
-    }
+        const res = await fetch(url, {
+            ...opts,
+            signal: controller?.signal ?? opts.signal,
+            headers,
+            credentials: "include",
+        });
 
-    if (!res.ok) {
-        const msg =
-            typeof data === "string"
-                ? data
-                : data?.error ?? data?.message ?? `HTTP ${res.status}`;
-        throw new ApiError(msg, res.status);
-    }
+        const text = await res.text();
+        let data: any = null;
+        try {
+            data = text ? JSON.parse(text) : null;
+        } catch {
+            data = text;
+        }
 
-    return data as T;
+        if (!res.ok) {
+            const msg =
+                typeof data === "string"
+                    ? data
+                    : data?.error ?? data?.message ?? `HTTP ${res.status}`;
+            throw new ApiError(msg, res.status);
+        }
+
+        return data as T;
+    } catch (error) {
+        if (timedOut) throw new Error('Время ожидания данных истекло. Попробуйте обновить.');
+        throw error;
+    } finally {
+        if (timeout !== null) clearTimeout(timeout);
+        opts.signal?.removeEventListener('abort', forwardAbort);
+    }
 }

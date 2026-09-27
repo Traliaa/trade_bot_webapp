@@ -17,24 +17,20 @@
     import CompactTradeCard from '$lib/components/deals/CompactTradeCard.svelte';
     import ServiceStatusCard from './ServiceStatusCard.svelte';
     import OverviewMetrics from './OverviewMetrics.svelte';
-    async function loadInitial() {
-        await Promise.all([
+    let refreshInFlight: Promise<void> | null = null;
+    function loadOverview() {
+        if (refreshInFlight) return refreshInFlight;
+        refreshInFlight = Promise.all([
             settingsStore.load(),
             historyStore.loadAll(10)
-        ]);
-    }
-
-    async function loadPolling() {
-        await Promise.all([
-            historyStore.loadAll(10),
-            settingsStore.load()
-        ]);
+        ]).then(() => undefined).finally(() => { refreshInFlight = null; });
+        return refreshInFlight;
     }
 
     onMount(() => {
-        loadInitial();
+        void loadOverview();
 
-        const poller = startVisibilityPoller(loadPolling, 7000);
+        const poller = startVisibilityPoller(loadOverview, 7000);
 
         return () => {
             poller.stop();
@@ -43,7 +39,7 @@
 
     async function refresh() {
         hapticLight();
-        await loadInitial();
+        await loadOverview();
     }
 
     function formatNum(v?: number | null, digits = 2): string {
@@ -82,7 +78,7 @@
     $: signal = $historyStore.lastSignal;
     $: signalText = signal
         ? `${signal.symbol} · ${signal.side.toUpperCase()} · ${formatTradeTime(signal.created_at)}`
-        : $historyStore.loading ? 'Загружаем…' : 'С запуска сервиса сигналов нет';
+        : $historyStore.errors.status ? 'Не удалось загрузить сигнал' : accountLoading ? 'Загружаем…' : 'С запуска сервиса сигналов нет';
 
     $: account = $historyStore.account ?? null;
     $: statsData = $historyStore.stats ?? null;
@@ -97,12 +93,12 @@
     $: openTradesCount =
         typeof statsData?.openTrades === 'number'
             ? `${statsData.openTrades}`
-            : 'Нет данных';
+            : statsLoading ? 'Загрузка…' : 'Нет данных';
 
     $: closedTradesCount =
         typeof statsData?.closedTrades === 'number'
             ? `${statsData.closedTrades}`
-            : 'Нет данных';
+            : statsLoading ? 'Загрузка…' : 'Нет данных';
 
     $: winrate =
         typeof statsData?.winRate === 'number'
@@ -127,9 +123,11 @@
             : '—';
 
     $: serviceError =
-        $historyStore.error ||
+        $historyStore.errors.status ||
         $settingsStore.error;
 
+    $: accountLoading = ['idle', 'loading'].includes($historyStore.loadState.status);
+    $: statsLoading = ['idle', 'loading'].includes($historyStore.loadState.stats);
 
     $: isLoading =
         $historyStore.loading ||
@@ -140,8 +138,8 @@
 </script>
 
 <div class="stack">
-    <ServiceStatusCard compact />
-    <OverviewMetrics balance={balanceValue} stats={statsData} />
+    <ServiceStatusCard compact onRefresh={refresh} refreshing={isLoading} />
+    <OverviewMetrics balance={balanceValue} stats={statsData} balanceLoading={accountLoading} {statsLoading} />
     {#if $historyStore.error}<p class="data-warning" role="alert">Не все данные удалось обновить: {$historyStore.error}</p>{/if}
 
     <Card>
@@ -152,7 +150,7 @@
             <svelte:fragment slot="actions">
                 <div class="header-actions">
                     <StatusBadge tone={serviceError ? 'danger' : $historyStore.botRunning ? 'success' : 'muted'}>
-                        {serviceError ? 'Ошибка' : $historyStore.botRunning ? 'Запущен' : 'Остановлен'}
+                        {serviceError ? 'Ошибка' : accountLoading ? 'Проверяем…' : $historyStore.botRunning ? 'Запущен' : 'Остановлен'}
                     </StatusBadge>
 
                     <Button variant="ghost" on:click={refresh} disabled={isLoading}>
@@ -170,7 +168,7 @@
             />
             <InfoRow
                     label="Автоматические входы"
-                    value={serviceError ? 'Не удалось проверить' : $historyStore.botRunning ? 'Включены' : 'Выключены'}
+                    value={serviceError ? 'Не удалось проверить' : accountLoading ? 'Проверяем…' : $historyStore.botRunning ? 'Включены' : 'Выключены'}
                     valueTone={serviceError ? 'danger' : $historyStore.botRunning ? 'success' : 'muted'}
             />
             <InfoRow label="Биржа" value="OKX" />
@@ -218,7 +216,7 @@
     <Card>
         <SectionHeader
                 title="Активные сделки"
-                subtitle={$historyStore.error ? 'Количество недоступно' : $historyStore.loading ? 'Загрузка...' : `Сейчас открыто ${openTrades.length}`}
+                subtitle={$historyStore.errors.status ? 'Количество недоступно' : accountLoading ? 'Загрузка...' : `Сейчас открыто ${openTrades.length}`}
         >
             <svelte:fragment slot="actions">
                 <Button variant="ghost" on:click={() => goto(resolve('/deals'))}>
@@ -227,13 +225,13 @@
             </svelte:fragment>
         </SectionHeader>
 
-        {#if $historyStore.loading && openTrades.length === 0}
+        {#if accountLoading && openTrades.length === 0}
             <Card className="inner-card">
                 <div class="empty">Загружаем сделки...</div>
             </Card>
-        {:else if $historyStore.error}
+        {:else if $historyStore.errors.status}
             <Card className="inner-card error-card">
-                <div class="error-text">{$historyStore.error}</div>
+                <div class="error-text">{$historyStore.errors.status}</div>
             </Card>
         {:else if openTrades.length === 0}
             <Card className="inner-card">

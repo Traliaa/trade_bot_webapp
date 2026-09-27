@@ -8,6 +8,9 @@
     import { adminAccess } from '$lib/auth/admin';
     export let detailed = false;
     export let compact = false;
+    export let onRefresh: (() => Promise<void>) | undefined = undefined;
+    export let refreshing = false;
+    let manualRefresh = false;
     let data: ServiceStatus | null = null;
     let loading = false;
     let error: string | null = null;
@@ -28,6 +31,12 @@
             if (!disposed) error = 'Не удалось проверить сервис. Попробуйте обновить.';
         } finally { if (!disposed) loading = false; }
     }
+    async function refresh() {
+        if (manualRefresh || refreshing) return;
+        manualRefresh = true;
+        try { await Promise.all([load(), onRefresh?.()]); }
+        finally { manualRefresh = false; }
+    }
     onMount(() => {
         disposed = false;
         void load();
@@ -37,7 +46,7 @@
     });
     $: stale = Boolean(data && now - receivedAt > 45000);
     $: healthy = Boolean(data?.state === 'ready' && !stale && !error);
-    $: title = error ? 'Сервис недоступен или нет связи' : stale ? 'Данные состояния устарели' : !data ? 'Проверяем состояние…' : data.state === 'ready' ? 'Система работает' : data.state === 'preparing' ? 'Подготовка к работе' : 'Есть проблемы';
+    $: title = error ? 'Сервис недоступен или нет связи' : stale ? 'Данные состояния устарели' : !data ? 'Проверяем состояние…' : data.state === 'ready' ? 'Сервис доступен' : data.state === 'preparing' ? 'Подготовка к работе' : 'Есть проблемы';
     function date(value?: string | null) {
         if (!value) return 'Ещё не поступали';
         const parsed = new Date(value);
@@ -48,7 +57,7 @@
 {#if compact}
     <div class="compact-status" class:healthy class:warning={!healthy} role="status">
         <span><span aria-hidden="true">●</span> {title}</span>
-        <button type="button" on:click={load} disabled={loading} aria-label="Обновить состояние сервиса">↻</button>
+        <button type="button" on:click={refresh} disabled={loading || refreshing || manualRefresh} aria-label={onRefresh ? 'Обновить все данные' : 'Обновить состояние сервиса'}>↻</button>
     </div>
     {#if !healthy && data && !error && !stale}<p class="hint" role="alert">{data.state === 'preparing' ? `Подготовка: ${data.progress}%` : 'Проверяем соединение и свежесть данных. Статус торговли может быть неполным.'}</p>{/if}
 {:else}
@@ -87,6 +96,7 @@
     .compact-status {display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;min-height:40px;}
     .compact-status > span {min-width:0;}
     .compact-status button {background:var(--bg-card);border:1px solid var(--border);border-radius:12px;color:var(--text-main);min-width:44px;min-height:44px;font-size:20px;cursor:pointer;}
+    .compact-status button:disabled {opacity:0.5;cursor:wait;}
     .warning {color:var(--warning);}
     .heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
     h2 { font-size:16px; margin:0; font-weight:600; }

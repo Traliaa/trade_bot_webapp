@@ -10,6 +10,8 @@ const user = {id: 123, telegram_id: 123, name: 'ДЕМО — тестовые д
 }};
 let state = 'ready';
 let statsUnavailable = false;
+const delays = {};
+const requests = {};
 const stats = {...Object.fromEntries(['total_r','avg_r','median_r','avg_duration_sec','avg_mfe_r','avg_mae_r','tp_count','sl_count','break_even_count','lock_profit_count','partial_exit_count','time_stop_early_count','time_stop_stale_count','manual_close_count','recovery_close_count','force_close_count','unknown_close_count','partial_trades','best_trade_r','worst_trade_r'].map(key => [key, 0])),total_trades:1205,closed_trades:1205,open_trades:0,total_pnl:-51.93,avg_pnl:-.0431,wins:617,losses:582,breakeven_trades:6,win_rate:51.2,profit_factor:.9};
 const started = new Date().toISOString();
 createServer((req, res) => {
@@ -22,6 +24,12 @@ createServer((req, res) => {
     if (req.method === 'OPTIONS') {res.writeHead(204); res.end(); return;}
     const url = new URL(req.url, 'http://127.0.0.1:5190');
     const now = new Date().toISOString();
+    if (url.pathname === '/__test/requests') {res.end(JSON.stringify(requests)); return;}
+    if (url.pathname === '/__test/delay' && req.method === 'POST') {
+        delays[url.searchParams.get('path')] = Number(url.searchParams.get('ms')) || 0;
+        res.end('{}'); return;
+    }
+    requests[url.pathname] = (requests[url.pathname] ?? 0) + 1;
     if (url.pathname === '/__test/state' && req.method === 'POST') {
         state = url.searchParams.get('value') ?? 'ready';
         res.end('{}'); return;
@@ -46,5 +54,10 @@ createServer((req, res) => {
         fixtures[url.pathname].universe = {total_limit:40,retained_streams:3,dynamic_requested:0,core_count:0,selected_count:2,fresh_count:state === 'degraded' ? 1 : 2,symbols:['BTC-USDT-SWAP','ETH-USDT-SWAP']};
         fixtures[url.pathname].journal_persistent = true;
     }
-    res.end(JSON.stringify(fixtures[url.pathname]));
+    const body = JSON.stringify(fixtures[url.pathname]);
+    const delay = delays[url.pathname] ?? 0;
+    if (delay > 0) {
+        const timer = setTimeout(() => res.end(body), delay);
+        res.on('close', () => clearTimeout(timer));
+    } else res.end(body);
 }).listen(5190, '127.0.0.1', () => console.log('Read-only fixture API: http://127.0.0.1:5190 — no real trading'));
