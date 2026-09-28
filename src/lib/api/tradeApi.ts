@@ -24,6 +24,7 @@ export type TradePayload = {
     entry_price: number;
     entry_size: number;
     stop_loss: number;
+    current_stop_loss?: number;
     take_profit: number;
     leverage: number;
 

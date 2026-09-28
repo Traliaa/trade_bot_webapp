@@ -31,6 +31,10 @@ export function mapTradeRecordToUiTrade(record: TradeRecord): UiTrade {
     const status = record.status?.toLowerCase() ?? '';
     const isOpen = status === 'open';
     const isClosed = !isOpen;
+    const currentStop = payload.current_stop_loss;
+    // Original SL stays immutable for closed-trade risk/history reporting.
+    const stopLoss = isOpen && typeof currentStop === 'number' && Number.isFinite(currentStop) && currentStop > 0
+        ? currentStop : payload.stop_loss ?? 0;
     const exitAt = normalizeDate(record.exit_at ?? null);
 
     const pnl = isOpen
@@ -58,7 +62,7 @@ export function mapTradeRecordToUiTrade(record: TradeRecord): UiTrade {
         entryPrice: payload.entry_price ?? 0,
         entrySize: payload.entry_size ?? 0,
         currentSize: payload.current_size ?? payload.entry_size ?? 0,
-        stopLoss: payload.stop_loss ?? 0,
+        stopLoss,
         takeProfit: payload.take_profit ?? 0,
         leverage: Number(payload.leverage ?? 0),
 
