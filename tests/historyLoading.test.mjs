@@ -60,3 +60,24 @@ test('post-mutation refresh fetches new status even while an older batch is pend
     assert.equal(x.state().stats.totalPnL, 1.25);
     assert.equal(x.state().loading, false);
 });
+
+test('exchange-only positions appear in the active snapshot and clear on the next snapshot', async () => {
+    const x = setup();
+    const at = '2026-11-30T08:00:00Z';
+    const position = { symbol: 'SOL-USDT-SWAP', side: 'short', size: 0.16, entry_price: 85.28 };
+    const pending = x.store.loadAll();
+    await flush();
+    x.calls.status[0].resolve({ ...status, exchange_positions: { at, stale: true, untracked: [position] } });
+    x.calls.trades[0].resolve({ trades: [] });
+    x.calls.stats[0].resolve(stats);
+    await pending;
+    assert.equal(x.state().exchangePositions.untracked[0].symbol, position.symbol);
+    assert.equal(x.state().exchangePositions.stale, true);
+    assert.equal(x.state().openTrades.length, 0);
+
+    const refreshed = x.store.loadAll();
+    await flush();
+    finish(x.calls, 1);
+    await refreshed;
+    assert.equal(x.state().exchangePositions, null);
+});

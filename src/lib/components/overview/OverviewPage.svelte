@@ -15,6 +15,7 @@
     import StatusBadge from '$lib/components/ui/StatusBadge.svelte';
     import SectionHeader from '$lib/components/ui/SectionHeader.svelte';
     import CompactTradeCard from '$lib/components/deals/CompactTradeCard.svelte';
+    import ExchangePositionCard from '$lib/components/deals/ExchangePositionCard.svelte';
     import ServiceStatusCard from './ServiceStatusCard.svelte';
     import OverviewMetrics from './OverviewMetrics.svelte';
     let refreshInFlight: Promise<void> | null = null;
@@ -83,6 +84,15 @@
     $: account = $historyStore.account ?? null;
     $: statsData = $historyStore.stats ?? null;
     $: openTrades = $historyStore.openTrades ?? [];
+    $: exchangeSnapshot = $historyStore.exchangePositions;
+    $: exchangePositions = exchangeSnapshot?.untracked ?? [];
+    $: positionsCount = openTrades.length + exchangePositions.length;
+    $: waitingForExchange = exchangeSnapshot?.at === null;
+    $: positionsSubtitle = $historyStore.errors.status ? 'Количество недоступно'
+        : waitingForExchange ? 'Ожидаем данные OKX'
+        : exchangeSnapshot?.stale ? `По последней сверке: ${positionsCount}`
+        : accountLoading && positionsCount === 0 ? 'Загрузка…'
+        : `Сейчас открыто ${positionsCount}`;
     $: balanceValue = account?.totalEquity;
 
     $: totalTrades =
@@ -90,10 +100,9 @@
             ? `${statsData.totalTrades}`
             : '—';
 
-    $: openTradesCount =
-        typeof statsData?.openTrades === 'number'
-            ? `${statsData.openTrades}`
-            : statsLoading ? 'Загрузка…' : 'Нет данных';
+    $: openTradesCount = $historyStore.errors.status ? 'Нет данных'
+        : waitingForExchange || (accountLoading && positionsCount === 0) ? 'Загрузка…'
+        : `${positionsCount}`;
 
     $: closedTradesCount =
         typeof statsData?.closedTrades === 'number'
@@ -216,7 +225,7 @@
     <Card>
         <SectionHeader
                 title="Активные сделки"
-                subtitle={$historyStore.errors.status ? 'Количество недоступно' : accountLoading ? 'Загрузка...' : `Сейчас открыто ${openTrades.length}`}
+                subtitle={positionsSubtitle}
         >
             <svelte:fragment slot="actions">
                 <Button variant="ghost" on:click={() => goto(resolve('/deals'))}>
@@ -225,7 +234,7 @@
             </svelte:fragment>
         </SectionHeader>
 
-        {#if accountLoading && openTrades.length === 0}
+        {#if positionsCount === 0 && (accountLoading || waitingForExchange) && !$historyStore.errors.status}
             <Card className="inner-card">
                 <div class="empty">Загружаем сделки...</div>
             </Card>
@@ -233,16 +242,20 @@
             <Card className="inner-card error-card">
                 <div class="error-text">{$historyStore.errors.status}</div>
             </Card>
-        {:else if openTrades.length === 0}
+        {:else if positionsCount === 0 && !exchangeSnapshot?.stale}
             <Card className="inner-card">
                 <div class="empty">Нет открытых позиций</div>
             </Card>
         {:else}
+            {#if exchangeSnapshot?.stale}
+                <p class="empty">Данные OKX устарели.</p>
+            {/if}
             <div class="trade-list">
-                {#each openTrades.slice(0, 3) as trade (trade.id)}
-<!--                    <CompactTradeCard trade={trade} mode="open" compact />-->
-                    <CompactTradeCard trade={trade}/>
-
+                {#each exchangePositions.slice(0, 3) as position, index (`${position.symbol}:${position.side}:${position.margin_mode}:${index}`)}
+                    <ExchangePositionCard {position} />
+                {/each}
+                {#each openTrades.slice(0, Math.max(3 - exchangePositions.length, 0)) as trade (trade.id)}
+                    <CompactTradeCard {trade} />
                 {/each}
             </div>
         {/if}

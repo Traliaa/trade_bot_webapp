@@ -78,6 +78,23 @@ export type StatusResponse = {
     bot_running: boolean;
     account: AccountSnapshot;
     open_trades: TradeRecord[];
+    exchange_positions?: ExchangePositionSnapshot;
+};
+
+export type ExchangePosition = {
+    symbol: string;
+    side: 'long' | 'short';
+    margin_mode?: string;
+    size: number;
+    entry_price?: number;
+    current_price?: number;
+    recovery_reason?: string;
+};
+
+export type ExchangePositionSnapshot = {
+    at: string | null;
+    stale: boolean;
+    untracked: ExchangePosition[];
 };
 
 

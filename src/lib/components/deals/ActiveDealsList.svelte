@@ -1,6 +1,7 @@
 <script lang="ts">
     import { onMount } from 'svelte';
     import TradeCard from './TradeCard.svelte';
+    import ExchangePositionCard from './ExchangePositionCard.svelte';
     import { historyStore } from '$lib/stores/history';
     import { startVisibilityPoller } from '$lib/utils/visibilityPoller';
     import { hapticLight } from '$lib/telegram/haptics';
@@ -29,6 +30,16 @@
 
     $: state = $historyStore;
     $: uiTrades = state.openTrades ?? [];
+    $: snapshot = state.exchangePositions;
+    $: exchangePositions = snapshot?.untracked ?? [];
+    $: positionsCount = uiTrades.length + exchangePositions.length;
+    $: statusLoading = state.loadState.status === 'idle' || state.loadState.status === 'loading';
+    $: waitingForExchange = snapshot?.at === null;
+    $: positionsSubtitle = state.errors.status ? 'Количество недоступно'
+        : waitingForExchange ? 'Ожидаем данные OKX'
+        : snapshot?.stale ? `По последней сверке: ${positionsCount}`
+        : statusLoading && positionsCount === 0 ? 'Загрузка…'
+        : `Сейчас открыто ${positionsCount}`;
 </script>
 
 <div class="stack">
@@ -45,7 +56,7 @@
     <Card>
         <SectionHeader
                 title="Открытые позиции"
-                subtitle={$historyStore.error ? 'Количество недоступно' : $historyStore.loading ? 'Загрузка...' : `Сейчас открыто ${uiTrades.length}`}
+                subtitle={positionsSubtitle}
         >
             <svelte:fragment slot="actions">
                 <Button variant="ghost" on:click={refresh} disabled={$historyStore.loading}>
@@ -54,26 +65,32 @@
             </svelte:fragment>
         </SectionHeader>
 
-        {#if $historyStore.error}
+        {#if state.errors.status}
             <div class="inner-block">
                 <Card variant="error">
-                    <div class="error-text">{$historyStore.error}</div>
+                    <div class="error-text">{state.errors.status}</div>
                 </Card>
             </div>
-        {:else if $historyStore.loading && uiTrades.length === 0}
+        {:else if positionsCount === 0 && (waitingForExchange || statusLoading)}
             <div class="inner-block">
                 <Card>
                     <div class="empty">Загружаем позиции...</div>
                 </Card>
             </div>
-        {:else if uiTrades.length === 0}
+        {:else if positionsCount === 0 && !snapshot?.stale}
             <div class="inner-block">
                 <Card>
                     <div class="empty">Нет открытых позиций</div>
                 </Card>
             </div>
         {:else}
+            {#if snapshot?.stale}
+                <p class="empty">Данные OKX устарели.</p>
+            {/if}
             <div class="list">
+                {#each exchangePositions as position, index (`${position.symbol}:${position.side}:${position.margin_mode}:${index}`)}
+                    <ExchangePositionCard {position} />
+                {/each}
                 {#each uiTrades as trade (trade.id)}
                     <TradeCard {trade} />
                 {/each}

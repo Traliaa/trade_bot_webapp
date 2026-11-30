@@ -1,5 +1,5 @@
 import { writable } from 'svelte/store';
-import { trade, type StatusResponse } from '$lib/api/tradeApi';
+import { trade, type ExchangePositionSnapshot, type StatusResponse } from '$lib/api/tradeApi';
 import { mapTradeRecordsToUiTrades } from '$lib/mappers/trades';
 import { mapTradeStatsToUi } from '$lib/mappers/tradeStats';
 import type { UiTrade } from '$lib/types/trade';
@@ -21,6 +21,7 @@ export type HistoryState = {
     account: UiAccountSnapshot | null;
 
     openTrades: UiTrade[];
+    exchangePositions: ExchangePositionSnapshot | null;
     trades: UiTrade[];
     stats: UiTradeStats | null;
 
@@ -38,6 +39,7 @@ const initialState: HistoryState = {
     account: null,
 
     openTrades: [],
+    exchangePositions: null,
     trades: [],
     stats: null,
 
@@ -86,7 +88,7 @@ function createHistoryStore() {
                     const labels = { status: 'Аккаунт', trades: 'История сделок', stats: 'Статистика' };
                     const message = cause instanceof Error ? cause.message : 'Не удалось загрузить данные';
                     const cleared = section === 'stats' ? { stats: null } : section === 'status'
-                        ? { account: null, openTrades: [], lastSignal: null } : { trades: [] };
+                        ? { account: null, openTrades: [], exchangePositions: null, lastSignal: null } : { trades: [] };
                     publish(section, cleared, `${labels[section]}: ${message}`);
                 });
             }
@@ -95,7 +97,8 @@ function createHistoryStore() {
                     botRunning: status.bot_running,
                     lastSignal: status.last_signal ?? null,
                     account: mapAccountSnapshot(status.account),
-                    openTrades: mapTradeRecordsToUiTrades(status.open_trades ?? [])
+                    openTrades: mapTradeRecordsToUiTrades(status.open_trades ?? []),
+                    exchangePositions: status.exchange_positions ?? null
                 })),
                 load('trades', () => trade.getRecentTrades(limit), result => ({ trades: mapTradeRecordsToUiTrades(result.trades ?? []) })),
                 load('stats', () => trade.tradeStats(), result => ({ stats: result.stats ? mapTradeStatsToUi(result.stats) : null }))
